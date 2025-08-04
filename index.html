@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新幹線チケット購入支援 - ShinkansenBook</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px 0;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .card h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .outlook-section {
+            text-align: center;
+        }
+
+        .outlook-btn {
+            background: linear-gradient(45deg, #0078d4, #106ebe);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .outlook-btn:hover {
+            background: linear-gradient(45deg, #106ebe, #005a9e);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,120,212,0.3);
+        }
+
+        .calendar-events {
+            max-height: 300px;
+            overflow-y: auto;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .event-item {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+
+        .event-item:hover {
+            background-color: #f7fafc;
+        }
+
+        .event-item:last-child {
+            border-bottom: none;
+        }
+
+        .event-details {
+            flex: 1;
+        }
+
+        .event-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .event-time {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        .suggest-btn {
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .suggest-btn:hover {
+            background: linear-gradient(45deg, #38a169, #2f855a);
+            transform: scale(1.05);
+        }
+
+        .booking-form {
+            display: grid;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #4a5568;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        .search-btn {
+            background: linear-gradient(45deg, #ed8936, #dd6b20);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .search-btn:hover {
+            background: linear-gradient(45deg, #dd6b20, #c05621);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(237,137,54,0.3);
+        }
+
+        .results-section {
+            margin-top: 30px;
+        }
+
+        .train-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .train-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .train-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .train-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .train-price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #e53e3e;
+        }
+
+        .train-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .detail-item {
+            text-align: center;
+        }
+
+        .detail-label {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .book-btn {
+            background: linear-gradient(45deg, #e53e3e, #c53030);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .book-btn:hover {
+            background: linear-gradient(45deg, #c53030, #9c2626);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(229,62,62,0.3);
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .success {
+            background-color: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+
+        .error {
+            background-color: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #fc8181;
+        }
+
+        .info {
+            background-color: #bee3f8;
+            color: #2a4365;
+            border: 1px solid #90cdf4;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .train-details {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚅 ShinkansenBook</h1>
+            <p>Outlookカレンダー連携で最適な新幹線チケットを提案</p>
+        </div>
+
+        <div class="main-content">
+            <div class="card">
+                <h2>📅 Outlookカレンダー連携</h2>
+                <div class="outlook-section">
+                    <button class="outlook-btn" onclick="connectOutlook()">
+                        <span id="outlook-btn-text">Outlookに接続</span>
+                    </button>
+                    <div id="connection-status" class="status-message info" style="display: none;">
+                        Outlookカレンダーに接続中...
+                    </div>
+                </div>
+                
+                <div class="calendar-events" id="calendar-events" style="display: none;">
+                    <div class="event-item">
+                        <div class="event-details">
+                            <div class="event-title">東京出張会議</div>
+                            <div class="event-time">2024年8月10日 10:00-12:00</div>
+                        </div>
+                        <button class="suggest-btn" onclick="suggestTrains('大阪', '東京', '2024-08-10', '09:00')">
+                            提案
+                        </button>
+                    </div>
+                    <div class="event-item">
+                        <div class="event-details">
+                            <div class="event-title">名古屋プレゼンテーション</div>
+                            <div class="event-time">2024年8月15日 14:00-16:00</div>
+                        </div>
+                        <button class="suggest-btn" onclick="suggestTrains('東京', '名古屋', '2024-08-15', '12:00')">
+                            提案
+                        </button>
+                    </div>
+                    <div class="event-item">
+                        <div class="event-details">
+                            <div class="event-title">京都研修</div>
+                            <div class="event-time">2024年8月20日 09:00-17:00</div>
+                        </div>
+                        <button class="suggest-btn" onclick="suggestTrains('東京', '京都', '2024-08-20', '07:30')">
+                            提案
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🔍 新幹線チケット検索</h2>
+                <form class="booking-form" onsubmit="searchTrains(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="departure">出発駅</label>
+                            <select id="departure" required>
+                                <option value="">選択してください</option>
+                                <option value="東京">東京</option>
+                                <option value="品川">品川</option>
+                                <option value="新横浜">新横浜</option>
+                                <option value="名古屋">名古屋</option>
+                                <option value="京都">京都</option>
+                                <option value="新大阪">新大阪</option>
+                                <option value="新神戸">新神戸</option>
+                                <option value="岡山">岡山</option>
+                                <option value="広島">広島</option>
+                                <option value="博多">博多</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="arrival">到着駅</label>
+                            <select id="arrival" required>
+                                <option value="">選択してください</option>
+                                <option value="東京">東京</option>
+                                <option value="品川">品川</option>
+                                <option value="新横浜">新横浜</option>
+                                <option value="名古屋">名古屋</option>
+                                <option value="京都">京都</option>
+                                <option value="新大阪">新大阪</option>
+                                <option value="新神戸">新神戸</option>
+                                <option value="岡山">岡山</option>
+                                <option value="広島">広島</option>
+                                <option value="博多">博多</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="date">出発日</label>
+                            <input type="date" id="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="time">出発時刻</label>
+                            <input type="time" id="time" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="passengers">乗車人数</label>
+                            <select id="passengers" required>
+                                <option value="1">1名</option>
+                                <option value="2">2名</option>
+                                <option value="3">3名</option>
+                                <option value="4">4名</option>
+                                <option value="5">5名以上</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="seat-type">座席タイプ</label>
+                            <select id="seat-type" required>
+                                <option value="自由席">自由席</option>
+                                <option value="指定席">指定席</option>
+                                <option value="グリーン席">グリーン席</option>
+                                <option value="グランクラス">グランクラス</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="search-btn">
+                        <span id="search-btn-text">🔍 チケットを検索</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="results-section" id="results-section" style="display: none;">
+            <div class="card">
+                <h2>🚅 検索結果</h2>
+                <div id="train-results"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // アプリケーションの状態管理
+        let isOutlookConnected = false;
+        let currentBooking = null;
+
+        // 今日の日付を設定
+        document.getElementById('date').valueAsDate = new Date();
+        document.getElementById('time').value = '09:00';
+
+        // Outlook連携機能
+        function connectOutlook() {
+            const btn = document.getElementById('outlook-btn-text');
+            const status = document.getElementById('connection-status');
+            
+            btn.innerHTML = '<span class="loading"></span> 接続中...';
+            status.style.display = 'block';
+            status.textContent = 'Microsoft Outlookに接続しています...';
+            
+            // 実際の実装では Microsoft Graph API を使用
+            setTimeout(() => {
+                isOutlookConnected = true;
+                btn.textContent = '✅ 接続済み';
+                status.textContent = 'Outlookカレンダーに正常に接続されました';
+                status.className = 'status-message success';
+                
+                // カレンダーイベントを表示
+                document.getElementById('calendar-events').style.display = 'block';
+                
+                // 接続後は無効化
+                document.querySelector('.outlook-btn').disabled = true;
+                document.querySelector('.outlook-btn').style.opacity = '0.7';
+            }, 2000);
+        }
+
+        // カレンダーイベントから新幹線を提案
+        function suggestTrains(departure, arrival, date, time) {
+            document.getElementById('departure').value = departure;
+            document.getElementById('arrival').value = arrival;
+            document.getElementById('date').value = date;
+            document.getElementById('time').value = time;
+            
+            // 自動検索実行
+            const event = new Event('submit');
+            document.querySelector('.booking-form').dispatchEvent(event);
+        }
+
+        // 新幹線チケット検索
+        function searchTrains(event) {
+            event.preventDefault();
+            
+            const departure = document.getElementById('departure').value;
+            const arrival = document.getElementById('arrival').value;
+            const date = document.getElementById('date').value;
+            const time = document.getElementById('time').value;
+            const passengers = document.getElementById('passengers').value;
+            const seatType = document.getElementById('seat-type').value;
+            
+            const searchBtn = document.getElementById('search-btn-text');
+            searchBtn.innerHTML = '<span class="loading"></span> 検索中...';
+            
+            // 模擬的な検索結果を生成
+            setTimeout(() => {
+                generateTrainResults(departure, arrival, date, time, seatType, passengers);
+                searchBtn.innerHTML = '🔍 チケットを検索';
+                
+                // 結果セクションを表示
+                document.getElementById('results-section').style.display = 'block';
+                document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+            }, 1500);
+        }
+
+        // 検索結果を生成
+        function generateTrainResults(departure, arrival, date, time, seatType, passengers) {
+            const resultsContainer = document.getElementById('train-results');
+            
+            // 模擬データ生成
+            const trains = [
+                {
+                    name: 'のぞみ12号',
+                    departure_time: '09:03',
+                    arrival_time: '11:33',
+                    duration: '2時間30分',
+                    price: calculatePrice(departure, arrival, seatType),
+                    availability: '○'
+                },
+                {
+                    name: 'ひかり503号',
+                    departure_time: '09:20',
+                    arrival_time: '12:05',
+                    duration: '2時間45分',
+                    price: calculatePrice(departure, arrival, seatType) - 520,
+                    availability: '△'
+                },
+                {
+                    name: 'のぞみ16号',
+                    departure_time: '09:33',
+                    arrival_time: '12:03',
+                    duration: '2時間30分',
+                    price: calculatePrice(departure, arrival, seatType),
+                    availability: '○'
+                }
+            ];
+            
+            resultsContainer.innerHTML = trains.map(train => `
+                <div class="train-card">
+                    <div class="train-header">
+                        <div class="train-name">${train.name}</div>
+                        <div class="train-price">¥${train.price.toLocaleString()}</div>
+                    </div>
+                    <div class="train-details">
+                        <div class="detail-item">
+                            <div class="detail-label">出発</div>
+                            <div class="detail-value">${train.departure_time}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">到着</div>
+                            <div class="detail-value">${train.arrival_time}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">所要時間</div>
+                            <div class="detail-value">${train.duration}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">空席状況</div>
+                            <div class="detail-value">${train.availability}</div>
+                        </div>
+                    </div>
+                    <button class="book-btn" onclick="bookTicket('${train.name}', '${departure}', '${arrival}', '${date}', '${train.departure_time}', ${train.price}, '${seatType}', ${passengers})">
+                        この列車を予約する
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // 料金計算（簡易版）
+        function calculatePrice(departure, arrival, seatType) {
+            const basePrice = {
+                '自由席': 13320,
+                '指定席': 13870,
+                'グリーン席': 18700,
+                'グランクラス': 23870
+            };
+            
+            // 距離による調整（簡略化）
+            let distanceMultiplier = 1.0;
+            if ((departure === '東京' && arrival === '博多') || (departure === '博多' && arrival === '東京')) {
+                distanceMultiplier = 1.8;
+            } else if ((departure === '東京' && arrival === '新大阪') || (departure === '新大阪' && arrival === '東京')) {
+                distanceMultiplier = 1.0;
+            }
+            
+            return Math.round(basePrice[seatType] * distanceMultiplier);
+        }
+
+        // チケット予約
+        function bookTicket(trainName, departure, arrival, date, time, price, seatType, passengers) {
+            currentBooking = {
+                trainName, departure, arrival, date, time, price, seatType, passengers
+            };
+            
+            const confirmed = confirm(`
+以下の内容で予約を確定しますか？
+
+列車: ${trainName}
+出発: ${departure} ${time}
+到着: ${arrival}
+日付: ${date}
+座席: ${seatType}
+人数: ${passengers}名
+料金: ¥${(price * parseInt(passengers)).toLocaleString()}
+            `);
+            
+            if (confirmed) {
+                // 予約処理のシミュレーション
+                const bookingBtn = event.target;
+                const originalText = bookingBtn.textContent;
+                bookingBtn.innerHTML = '<span class="loading"></span> 予約処理中...';
+                bookingBtn.disabled = true;
+                
+                setTimeout(() => {
+                    alert('✅ 予約が完了しました！\n確認メールを送信いたします。');
+                    bookingBtn.textContent = '✅ 予約完了';
+                    bookingBtn.style.background = 'linear-gradient(45deg, #48bb78, #38a169)';
+                    
+                    // Outlookカレンダーに予定を追加（シミュレーション）
+                    if (isOutlookConnected) {
+                        setTimeout(() => {
+                            alert('📅 Outlookカレンダーに移動予定を追加しました！');
+                        }, 1000);
+                    }
+                }, 2000);
+            }
+        }
+
+        // ページロード時の初期化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 今日から1週間以内の日付のみ選択可能に
+            const today = new Date();
+            const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+            
+            document.getElementById('date').min = today.toISOString().split('T')[0];
+            document.getElementById('date').max = nextWeek.toISOString().split('T')[0];
+        });
+    </script>
+</body>
+</html>
